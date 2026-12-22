@@ -1,4 +1,4 @@
-import { convertToPascalCase } from './camel.js'
+import { EMPTY_OPTIONS, convertToPascalCase } from './camel.js'
 import type { CaseInput, CaseOptions } from '../types.js'
 
 /**
@@ -17,7 +17,7 @@ import type { CaseInput, CaseOptions } from '../types.js'
  */
 export function pascalCase(
   input: CaseInput,
-  options: Omit<CaseOptions, 'pascalCase'> = {}
+  options: Omit<CaseOptions, 'pascalCase'> = EMPTY_OPTIONS
 ): string {
   return convertToPascalCase(input, options)
 }

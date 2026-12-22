@@ -118,4 +118,31 @@ describe('Special character handling', () => {
     expect(kebabCase(input)).toBe('foo-2-bar')
     expect(constantCase(input)).toBe('FOO_2_BAR')
   })
+
+  it('should handle single-character words, trailing separators, and Unicode across delimited cases', () => {
+    expect(titleCase('a-b')).toBe('A B')
+    expect(titleCase('aBar')).toBe('A Bar')
+    expect(titleCase('foo-a')).toBe('Foo A')
+    expect(titleCase('FOO-BAR')).toBe('Foo Bar')
+    expect(titleCase('aFOO')).toBe('A Foo')
+    expect(titleCase('foo-')).toBe('Foo')
+    expect(titleCase('foo-Ä')).toBe('Foo Ä')
+    expect(titleCase('_fooBar')).toBe('_foo Bar')
+    expect(sentenceCase('foo-BAR')).toBe('Foo bar')
+    expect(sentenceCase('_fooBar')).toBe('_foo bar')
+    expect(sentenceCase('foo-Ä')).toBe('Foo ä')
+    expect(constantCase('ÜberAlles')).toBe('ÜBER_ALLES')
+    expect(snakeCase('foo-Ä')).toBe('foo_ä')
+    expect(kebabCase('foo-')).toBe('foo')
+    expect(snakeCase('foo-bar-Ä')).toBe('foo_bar_ä')
+  })
+
+  it('should reject invalid non-string, non-array inputs in delimited converters', () => {
+    for (const invalid of [123, false, {}, { length: 1, 0: 'a' }]) {
+      expect(() => snakeCase(invalid as never)).toThrow(TypeError)
+      expect(() => kebabCase(invalid as never)).toThrow(TypeError)
+      expect(() => constantCase(invalid as never)).toThrow(TypeError)
+      expect(() => titleCase(invalid as never)).toThrow(TypeError)
+    }
+  })
 })

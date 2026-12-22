@@ -1,40 +1,38 @@
-import type { TransformOptions } from '../types.js'
-import { getInitialCharacterSequence } from './unicode.js'
+import type { CaseInput, TransformOptions } from '../types.js'
+import { normalizeCaseInput } from './normalize.js'
+import {
+  convertAsciiDelimited,
+  split,
+  type DelimitedMode,
+} from './split.js'
+import {
+  IS_DEFAULT_LOCALE_ASCII_STANDARD,
+  getInitialCharacterSequence,
+  toLowerCaseFast,
+  toUpperCaseFast,
+  type CaseLocale,
+} from './unicode.js'
 
-type Locale = string | string[] | false | undefined
-
-function toLowerCase(input: string, locale: Locale): string {
-  return locale === false
-    ? input.toLowerCase()
-    : input.toLocaleLowerCase(locale)
-}
-
-function toUpperCase(input: string, locale: Locale): string {
-  return locale === false
-    ? input.toUpperCase()
-    : input.toLocaleUpperCase(locale)
-}
-
-function capitalize(input: string, locale: Locale, lowercaseRest: boolean): string {
+function capitalize(input: string, locale: CaseLocale, lowercaseRest: boolean): string {
   const initialSequence = getInitialCharacterSequence(input)
   let rest = input.slice(initialSequence.length)
 
   if (lowercaseRest) {
-    const lowercased = toLowerCase(input, locale)
+    const lowercased = toLowerCaseFast(input, locale)
     const hasAsciiInitial = initialSequence.length === 1
       && initialSequence.charCodeAt(0) <= 0x7F
 
     if (hasAsciiInitial) {
       rest = lowercased.slice(1)
     } else {
-      const lowercasedInitial = toLowerCase(initialSequence, locale)
+      const lowercasedInitial = toLowerCaseFast(initialSequence, locale)
       rest = lowercased.startsWith(lowercasedInitial)
         ? lowercased.slice(lowercasedInitial.length)
-        : toLowerCase(rest, locale)
+        : toLowerCaseFast(rest, locale)
     }
   }
 
-  return toUpperCase(initialSequence, locale)
+  return toUpperCaseFast(initialSequence, locale)
     + rest
 }
 
@@ -65,10 +63,10 @@ export function transform(
     if (word.length > 0) {
       switch (caseType) {
         case 'lower':
-          transformed = toLowerCase(word, locale)
+          transformed = toLowerCaseFast(word, locale)
           break
         case 'upper':
-          transformed = toUpperCase(word, locale)
+          transformed = toUpperCaseFast(word, locale)
           break
         case 'capital':
           transformed = capitalize(word, locale, true)
@@ -91,4 +89,35 @@ export function transform(
   }
 
   return result
+}
+
+/**
+ * @internal Fused single-pass ASCII converter for delimited case functions
+ * (`snakeCase`, `kebabCase`, `constantCase`, `dotCase`, `pathCase`,
+ * `sentenceCase`, `titleCase`, `trainCase`), falling back to `split` +
+ * `transform` for leading/trailing `_`/`$`, non-ASCII inputs, or non-standard
+ * host locales.
+ */
+export function convertDelimited(
+  input: CaseInput,
+  separator: string,
+  mode: DelimitedMode
+): string {
+  const str = normalizeCaseInput(input)
+  if (str.length === 0) {
+    return ''
+  }
+
+  if (IS_DEFAULT_LOCALE_ASCII_STANDARD) {
+    const fast = convertAsciiDelimited(str, separator, mode)
+    if (fast !== null) {
+      return fast
+    }
+  }
+
+  const words = split(str)
+  if (mode === 0) return transform(words, { case: 'lower', separator })
+  if (mode === 1) return transform(words, { case: 'upper', separator })
+  if (mode === 2) return transform(words, { case: 'lower', separator, capitalizeFirst: true })
+  return transform(words, { case: 'capital', separator })
 }

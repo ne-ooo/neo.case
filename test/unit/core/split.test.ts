@@ -149,5 +149,15 @@ describe('split', () => {
       expect(split(input)).toEqual([`a${marks}`, 'B'])
       expect(performance.now() - start).toBeLessThan(500)
     })
+
+    it('should handle diverse Unicode categories, mixed ASCII/Unicode separators, and prefix-only inputs', () => {
+      expect(split('foo-Ä')).toEqual(['foo', 'Ä'])
+      expect(split('Ä-Б--В')).toEqual(['Ä', 'Б', 'В'])
+      expect(split('漢字١٢€a\u0591B')).toEqual(['漢字', '١٢€a\u0591', 'B'])
+      expect(split('_--')).toEqual(['_'])
+      expect(split('---')).toEqual([])
+      expect(split('𐐨𐐀')).toEqual(['𐐨', '𐐀'])
+      expect(() => split(1 as never)).toThrow(TypeError)
+    })
   })
 })

@@ -1,6 +1,4 @@
-import { split } from '../core/split.js'
-import { transform } from '../core/transform.js'
-import { normalizeCaseInput } from '../core/normalize.js'
+import { convertDelimited } from '../core/transform.js'
 import type { CaseInput } from '../types.js'
 
 /**
@@ -15,16 +13,5 @@ import type { CaseInput } from '../types.js'
  * constantCase(['foo', 'bar'])   // 'FOO_BAR'
  */
 export function constantCase(input: CaseInput): string {
-  const str = normalizeCaseInput(input)
-
-  if (!str || str.length === 0) {
-    return ''
-  }
-
-  const words = split(str)
-
-  return transform(words, {
-    case: 'upper',
-    separator: '_',
-  })
+  return convertDelimited(input, '_', 1)
 }

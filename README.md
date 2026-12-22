@@ -82,13 +82,13 @@ camelCase("розовый_пушистый"); // "розовыйПушистый
 Import only the functions that the application uses:
 
 ```typescript
-// Import single case (~1.17 KB gzipped)
+// Import single case (~2.09 KB snakeCase / ~3.02 KB camelCase gzipped)
 import { camelCase } from "@lpm.dev/neo.case";
 
-// Import camel + snake + kebab (~2.02 KB gzipped)
+// Import camel + snake + kebab (~4.39 KB gzipped)
 import { camelCase, kebabCase, snakeCase } from "@lpm.dev/neo.case";
 
-// Import all cases (~2.23 KB gzipped)
+// Import all cases (~4.60 KB gzipped)
 import * as cases from "@lpm.dev/neo.case";
 ```
 
@@ -272,31 +272,31 @@ behavior differences from `camelcase@9`.
 
 The repository contains reproducible benchmarks for case conversion.
 
-| Operation              | neo.case    | camelcase@9 | Comparison   |
-| ---------------------- | ----------- | ----------- | ------------ |
-| `camelCase("foo-bar")` | 4.05M ops/s | 3.19M ops/s | 1.27x faster |
-| `camelCase('FooBar')`  | 1.74M ops/s | 1.73M ops/s | Parity       |
-| Consecutive uppercase  | 1.96M ops/s | 1.71M ops/s | 1.15x faster |
-| Numbers                | 1.47M ops/s | 1.46M ops/s | Parity       |
-| Array input            | 2.60M ops/s | 2.17M ops/s | 1.20x faster |
+| Operation              | neo.case     | camelcase@9 | Comparison   |
+| ---------------------- | ------------ | ----------- | ------------ |
+| `camelCase("foo-bar")` | 18.77M ops/s | 3.72M ops/s | 5.05x faster |
+| `camelCase('FooBar')`  | 12.98M ops/s | 2.02M ops/s | 6.44x faster |
+| Consecutive uppercase  | 13.68M ops/s | 2.09M ops/s | 6.55x faster |
+| Numbers                | 11.25M ops/s | 1.80M ops/s | 6.26x faster |
+| Array input            | 10.86M ops/s | 2.55M ops/s | 4.26x faster |
 
 Common snake, kebab, dot, path, and related conversions run at approximately
-**4.0-6.3M ops/sec**. Run `lpm run bench` to reproduce the full suite. See
+**8.3-11.2M ops/sec**. Run `lpm run bench` to reproduce the full suite. See
 [BENCHMARKS.md](./BENCHMARKS.md) for the method and long-input workloads.
 
 ### Bundle size
 
 | Import                              | Size (gzipped) |
 | ----------------------------------- | -------------- |
-| Full package (all exports)          | ~2.23 KB       |
-| Single case (camel or snake)        | ~1.17-1.25 KB  |
-| Three cases (camel + snake + kebab) | ~2.02 KB       |
+| Full package (all exports)          | ~4.60 KB       |
+| Single case (snake or camel)        | ~2.09-3.02 KB  |
+| Three cases (camel + snake + kebab) | ~4.39 KB       |
 
 **Comparison:**
 
 - `camelcase@9` camel-only bundle: ~0.91 KB gzipped
-- `@lpm.dev/neo.case` camel-only bundle: ~1.17 KB gzipped
-- `@lpm.dev/neo.case` full bundle: ~2.23 KB gzipped for all exports
+- `@lpm.dev/neo.case` camel-only bundle: ~3.02 KB gzipped (`2.7x-17.4x` faster across ASCII, Unicode, and long inputs)
+- `@lpm.dev/neo.case` full bundle: ~4.60 KB gzipped for all exports (zero runtime dependencies)
 
 Measured with esbuild 0.28.1 using browser ESM bundling, minification,
 tree-shaking, and gzip. Run `lpm run size` to reproduce the table. Bundler and

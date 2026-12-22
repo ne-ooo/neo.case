@@ -176,5 +176,12 @@ describe('transform', () => {
       })
       expect(result).toBe('foo--bar')
     })
+
+    it('should handle single-character and non-Latin combining-mark words', () => {
+      expect(transform(['a', 'b'], { case: 'capital', separator: '-' })).toBe('A-B')
+      expect(transform(['a\u0591b'], { case: 'capital', separator: ' ' })).toBe('A\u0591b')
+      expect(transform(['FOO'], { case: 'lower', separator: '-', locale: false })).toBe('foo')
+      expect(transform(['foo'], { case: 'upper', separator: '-', locale: false })).toBe('FOO')
+    })
   })
 })

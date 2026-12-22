@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Fixed
 
+- Added explicit `TypeError` validation for non-string inputs to `split()` and non-string/non-array inputs to delimited case converters
 - Added separate TypeScript declarations for ESM and CommonJS package resolution
 - Corrected supplementary-plane and combining-sequence capitalization, combining-mark boundaries, titlecase boundaries, and contextual Unicode casing
 - Made every case function trim array elements and remove empty array elements
@@ -21,6 +22,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Performance
 
+- Added pure-ASCII fast paths for `camelCase` and `pascalCase`, linear-time Unicode separator post-processing, and standard-locale / Unicode-block classifiers (`2.7x–17.4x` faster than `camelcase@9` across all benchmark workloads)
+- Added a tree-shakeable 128-byte ASCII lookup table, inline ASCII loop, and exact Unicode block classifiers in `split()` (`1.37x–17.87x` faster across ASCII, Unicode, and combining-mark workloads)
+- Added a fused single-pass ASCII converter for delimited case functions (`snakeCase`, `kebabCase`, `constantCase`, `dotCase`, `pathCase`, `sentenceCase`, `titleCase`, `trainCase`) and eliminated intermediate array allocations in `normalizeCaseInput()`
 - Classified each Unicode code point once in the common `split()` path
 - Added alternating-case and long-Unicode benchmark coverage
 
